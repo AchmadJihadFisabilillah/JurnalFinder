@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memproses Dataset</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <main class="progress-page">
+    <section class="progress-wrapper">
+      <div class="progress-top-badge" id="progressTopBadge">
+        Proses berjalan
+      </div>
+
+      <div class="loading-spinner large-spinner"></div>
+
+      <h1 id="progressTitle">Sedang memproses dataset jurnal...</h1>
+      <p id="progressMessage">
+        Sistem sedang memulai proses pemrosesan file.
+      </p>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+      </div>
+
+      <div class="progress-meta">
+        <span class="progress-percent" id="progressPercent">0%</span>
+        <span class="progress-step-label" id="progressStepLabel">Menunggu proses...</span>
+      </div>
+
+      <div class="process-steps progress-steps-box">
+        <div class="process-step" id="step1">
+          <span class="step-dot"></span>
+          <span>Membaca file CSV Publish or Perish</span>
+        </div>
+
+        <div class="process-step" id="step2">
+          <span class="step-dot"></span>
+          <span>Mengekstrak title, author, year, dan link</span>
+        </div>
+
+        <div class="process-step" id="step3">
+          <span class="step-dot"></span>
+          <span>Mengambil abstract jurnal</span>
+        </div>
+
+        <div class="process-step" id="step4">
+          <span class="step-dot"></span>
+          <span>Membangun dataset JSON</span>
+        </div>
+
+        <div class="process-step" id="step5">
+          <span class="step-dot"></span>
+          <span>Menyiapkan halaman hasil</span>
+        </div>
+      </div>
+
+      <div class="loading-note" id="progressStatusBadge">
+        Mohon tunggu, jangan menutup halaman ini.
+      </div>
+
+      <div class="progress-error hidden" id="progressErrorBox"></div>
+    </section>
+  </main>
+
+<script>
+  const jobId = "{{ job_id }}";
+
+  const progressBarFill = document.getElementById("progressBarFill");
+  const progressPercent = document.getElementById("progressPercent");
+  const progressMessage = document.getElementById("progressMessage");
+  const progressStepLabel = document.getElementById("progressStepLabel");
+  const progressStatusBadge = document.getElementById("progressStatusBadge");
+  const progressErrorBox = document.getElementById("progressErrorBox");
+  const progressTopBadge = document.getElementById("progressTopBadge");
+
+  const steps = {
+    1: document.getElementById("step1"),
+    2: document.getElementById("step2"),
+    3: document.getElementById("step3"),
+    4: document.getElementById("step4"),
+    5: document.getElementById("step5")
+  };
+
+  function updateSteps(currentStep, status) {
+    Object.keys(steps).forEach((key) => {
+      const stepNum = parseInt(key, 10);
+      steps[stepNum].classList.remove("active", "done", "error");
+
+      if (status === "error" && stepNum === currentStep) {
+        steps[stepNum].classList.add("error");
+        return;
+      }
+
+      if (stepNum < currentStep) {
+        steps[stepNum].classList.add("done");
+      } else if (stepNum === currentStep && status !== "error") {
+        steps[stepNum].classList.add("active");
+      }
+    });
+  }
+
+async function pollProgress() {
+  try {
+    const response = await fetch(`/progress-status/${jobId}`);
+
+    const contentType = response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+      const text = await response.text();
+      throw new Error("Response bukan JSON. Isi response: " + text.substring(0, 200));
+    }
+
+    const data = await response.json();
+
+    const totalSteps = data.total_steps || 5;
+    const currentStep = data.step || 0;
+
+    let percent = Math.min(Math.round((currentStep / totalSteps) * 100), 100);
+
+    if (currentStep === 3 && data.item_progress) {
+      const baseBeforeStep = 40;
+      const stepWeight = 40;
+      percent = baseBeforeStep + Math.round((data.item_progress.percent / 100) * stepWeight);
+    }
+
+    if (currentStep === 4) percent = Math.max(percent, 85);
+    if (currentStep === 5) percent = Math.max(percent, 95);
+    if (data.done && data.status === "success") percent = 100;
+
+    progressBarFill.style.width = percent + "%";
+    progressPercent.textContent = percent + "%";
+    progressMessage.textContent = data.message || "Sedang memproses...";
+    progressStepLabel.textContent = `Langkah ${currentStep} dari ${totalSteps}`;
+    updateSteps(currentStep, data.status);
+
+    if (data.status === "queued") {
+      progressTopBadge.textContent = "Menunggu";
+      progressTopBadge.className = "progress-top-badge queued";
+    }
+
+    if (data.status === "running") {
+      progressTopBadge.textContent = "Sedang diproses";
+      progressTopBadge.className = "progress-top-badge running";
+    }
+
+    if (data.status === "success") {
+      progressTopBadge.textContent = "Selesai";
+      progressTopBadge.className = "progress-top-badge success";
+    }
+
+    if (data.status === "error") {
+      progressTopBadge.textContent = "Gagal";
+      progressTopBadge.className = "progress-top-badge error";
+
+      progressStatusBadge.textContent = "Terjadi kesalahan saat proses.";
+      progressStatusBadge.classList.add("status-error");
+
+      progressErrorBox.classList.remove("hidden");
+      progressErrorBox.textContent = data.error || "Unknown error";
+      return;
+    }
+
+    if (data.item_progress && currentStep === 3) {
+      progressStepLabel.textContent =
+        `Jurnal ${data.item_progress.current} dari ${data.item_progress.total}`;
+    }
+
+    if (data.done && data.status === "success") {
+      progressBarFill.style.width = "100%";
+      progressPercent.textContent = "100%";
+      progressStepLabel.textContent = "Semua langkah selesai";
+      progressStatusBadge.textContent = "Proses selesai. Mengarahkan ke halaman hasil...";
+      progressStatusBadge.classList.add("status-success");
+
+      setTimeout(() => {
+        window.location.href = "/results";
+      }, 1200);
+      return;
+    }
+
+    setTimeout(pollProgress, 1500);
+
+  } catch (error) {
+    progressTopBadge.textContent = "Gagal";
+    progressTopBadge.className = "progress-top-badge error";
+
+    progressStatusBadge.textContent = "Gagal mengambil status progress.";
+    progressStatusBadge.classList.add("status-error");
+
+    progressErrorBox.classList.remove("hidden");
+    progressErrorBox.textContent = error.message;
+  }
+}
+
+  pollProgress();
+</script>
+</body>
+</html>

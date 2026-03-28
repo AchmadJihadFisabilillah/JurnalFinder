@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JurnalFinder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <h1>JurnalFinder</h1>
+        <p>Search engine jurnal berbasis abstrak</p>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/upload">Upload CSV</a>
+        <a href="/search">Search</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-text">
+        <span class="badge">Modern Journal Search System</span>
+        <h2>Ubah hasil <span>Publish or Perish</span> menjadi dataset jurnal siap cari</h2>
+        <p>
+          Upload file CSV, proses data jurnal, ekstrak abstrak otomatis,
+          lalu gunakan dataset JSON untuk pencarian relevan berbasis abstrak.
+        </p>
+        <div class="hero-buttons">
+          <a href="/upload" class="btn btn-primary">Mulai Upload CSV</a>
+          <a href="/search" class="btn btn-secondary">Cari Jurnal</a>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <h3>Alur Sistem</h3>
+        <ul>
+          <li>Upload CSV hasil Publish or Perish</li>
+          <li>Deteksi title, author, year, dan link</li>
+          <li>Ekstraksi abstract otomatis</li>
+          <li>Simpan ke JSON</li>
+          <li>Pencarian jurnal relevan</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="features container">
+    <h3>Fitur Utama</h3>
+    <div class="feature-grid">
+      <div class="feature-box">
+        <h4>Upload CSV</h4>
+        <p>Masukkan file hasil export Publish or Perish langsung ke sistem.</p>
+      </div>
+      <div class="feature-box">
+        <h4>Ekstraksi Abstrak</h4>
+        <p>Ambil abstract otomatis dari data jurnal yang tersedia.</p>
+      </div>
+      <div class="feature-box">
+        <h4>Konversi JSON</h4>
+        <p>Data hasil diproses menjadi dataset JSON siap pakai.</p>
+      </div>
+      <div class="feature-box">
+        <h4>Search Engine</h4>
+        <p>Cari jurnal paling relevan dengan abstrak yang sesuai query.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 JurnalFinder. Dibuat untuk pencarian jurnal berbasis abstrak.</p>
+    </div>
+  </footer>
+</body>
+</html>

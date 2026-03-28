@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload CSV</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <h1>JurnalFinder</h1>
+        <p>Upload dataset Publish or Perish</p>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/results">Results</a>
+        <a href="/search">Search</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container upload-page">
+    <section class="upload-header">
+      <span class="badge">Upload Dataset</span>
+      <h2>Upload CSV Publish or Perish</h2>
+      <p>
+        Masukkan file CSV hasil export Publish or Perish untuk diproses menjadi
+        dataset jurnal berbasis abstrak.
+      </p>
+    </section>
+
+    <section class="upload-card">
+      <form
+        action="/upload"
+        method="POST"
+        enctype="multipart/form-data"
+        class="upload-form"
+        id="uploadForm"
+      >
+        <input
+          type="file"
+          id="file"
+          name="file"
+          accept=".csv"
+          required
+          class="real-file-input"
+        >
+
+        <label for="file" class="dropzone">
+          <div class="dropzone-default" id="dropzoneDefault">
+            <div class="dropzone-icon">⇪</div>
+            <h3>Pilih file CSV kamu</h3>
+            <p>Klik area ini untuk memilih file CSV</p>
+            <span class="dropzone-note">Format yang didukung: .csv</span>
+          </div>
+
+          <div class="dropzone-file-info hidden" id="dropzoneFileInfo">
+            <div class="file-info-icon">📄</div>
+            <h3 id="fileNameText">Belum ada file</h3>
+            <p id="fileSizeText">Ukuran file: -</p>
+            <span class="dropzone-note">File siap diproses</span>
+          </div>
+        </label>
+
+        <div class="selected-file" id="selectedFile">
+          Belum ada file yang dipilih
+        </div>
+
+        <div class="upload-actions">
+          <button type="submit" class="btn btn-primary btn-large" id="submitBtn">
+            Upload &amp; Proses
+          </button>
+          <a href="/" class="btn btn-secondary btn-large">Kembali ke Home</a>
+        </div>
+
+        {% if message %}
+          <div class="upload-message">
+            {{ message }}
+          </div>
+        {% endif %}
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const uploadForm = document.getElementById("uploadForm");
+    const fileInput = document.getElementById("file");
+    const selectedFile = document.getElementById("selectedFile");
+
+    const dropzoneDefault = document.getElementById("dropzoneDefault");
+    const dropzoneFileInfo = document.getElementById("dropzoneFileInfo");
+    const fileNameText = document.getElementById("fileNameText");
+    const fileSizeText = document.getElementById("fileSizeText");
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 Bytes";
+      const sizes = ["Bytes", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(2) + " " + sizes[i];
+    }
+
+    function showDefaultState() {
+      dropzoneDefault.classList.remove("hidden");
+      dropzoneFileInfo.classList.add("hidden");
+      selectedFile.textContent = "Belum ada file yang dipilih";
+    }
+
+    function showFileState(file) {
+      dropzoneDefault.classList.add("hidden");
+      dropzoneFileInfo.classList.remove("hidden");
+      fileNameText.textContent = file.name;
+      fileSizeText.textContent = "Ukuran file: " + formatBytes(file.size);
+      selectedFile.textContent = "File dipilih: " + file.name;
+    }
+
+    fileInput.addEventListener("change", function () {
+      const file = this.files[0];
+
+      if (!file) {
+        showDefaultState();
+        return;
+      }
+
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        alert("File harus berformat CSV.");
+        fileInput.value = "";
+        showDefaultState();
+        return;
+      }
+
+      showFileState(file);
+    });
+
+    uploadForm.addEventListener("submit", function (e) {
+      const file = fileInput.files[0];
+
+      if (!file) {
+        e.preventDefault();
+        selectedFile.textContent = "Silakan pilih file CSV terlebih dahulu.";
+        return;
+      }
+
+      if (!file.name.toLowerCase().endsWith(".csv")) {
+        e.preventDefault();
+        selectedFile.textContent = "File harus berformat CSV.";
+      }
+    });
+  </script>
+</body>
+</html>

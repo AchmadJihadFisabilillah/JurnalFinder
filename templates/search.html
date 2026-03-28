@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Jurnal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <div class="brand">
+        <h1>JurnalFinder</h1>
+        <p>Pencarian jurnal berbasis abstrak</p>
+      </div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/upload">Upload CSV</a>
+        <a href="/results">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: 50px 0;">
+    <section class="page-header">
+      <span class="badge">Search Engine</span>
+      <h2>Cari Jurnal Relevan</h2>
+      <p>
+        Masukkan kata kunci untuk mencari jurnal paling relevan berdasarkan isi abstrak.
+      </p>
+    </section>
+
+    <section class="search-box-wrapper">
+      <form action="/search" method="POST" class="search-form">
+        <input type="text" name="query" placeholder="Contoh: information retrieval, machine learning, cancer therapy"
+          value="{{ query }}" required>
+        <button type="submit" class="btn btn-primary">Cari</button>
+      </form>
+    </section>
+
+    {% if query %}
+    <section class="search-summary">
+      <p>
+        Menampilkan <strong>{{ total }}</strong> hasil untuk:
+        <strong>"{{ query }}"</strong>
+      </p>
+    </section>
+    {% endif %}
+
+    {% if results %}
+    <section class="search-results-list">
+      {% for item in results %}
+      <article class="search-result-item">
+        <h3 class="search-result-title">{{ item.title }}</h3>
+
+        <div class="search-result-meta">
+          {% if item.author %}
+          <span><strong>Author:</strong> {{ item.author }}</span>
+          {% endif %}
+          {% if item.year %}
+          <span><strong>Tahun:</strong> {{ item.year }}</span>
+          {% endif %}
+          {% if item.journal %}
+          <span><strong>Jurnal:</strong> {{ item.journal }}</span>
+          {% endif %}
+        </div>
+
+        <div class="search-result-links">
+          {% if item.link %}
+          <p>
+            <strong>Link Utama:</strong>
+            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
+              {{ item.link }}
+            </a>
+          </p>
+          {% endif %}
+
+          {% if item.article_url %}
+          <p>
+            <strong>Article URL:</strong>
+            <a href="{{ item.article_url }}" target="_blank" rel="noopener noreferrer">
+              {{ item.article_url }}
+            </a>
+          </p>
+          {% endif %}
+        </div>
+
+        <p class="search-result-abstract">
+          {{ item.abstract }}
+        </p>
+
+        <div class="google-result-footer">
+          <span class="similarity-badge">Similarity: {{ item.similarity }}%</span>
+          <span class="relevance-badge">{{ item.relevance_label }}</span>
+        </div>
+      </article>
+      {% endfor %}
+    </section>
+    {% elif query %}
+    <section class="empty-state">
+      <div class="result-card">
+        <h3>Tidak ada hasil yang cocok</h3>
+        <p>Coba gunakan kata kunci lain yang lebih umum atau lebih spesifik.</p>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+</body>
+
+</html>
