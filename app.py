@@ -184,8 +184,9 @@ def search_journals(dataset_path, query, top_k=None):
 
     optional_cols = [
         "author", "year", "doi", "journal", "publisher",
-        "link", "article_url", "abstract_found"
+        "link", "article_url", "abstract_found", "keywords"
     ]
+
     for col in optional_cols:
         if col not in df.columns:
             df[col] = ""
@@ -193,6 +194,7 @@ def search_journals(dataset_path, query, top_k=None):
     df = df.fillna("")
     df["title_clean"] = df["title"].apply(clean_text)
     df["abstract_clean"] = df["abstract"].apply(clean_text)
+    df["keywords_clean"] = df["keywords"].apply(clean_text)
 
     query_clean = clean_text(query)
     if not query_clean:
@@ -200,8 +202,9 @@ def search_journals(dataset_path, query, top_k=None):
 
     # Boost title + abstract
     df["combined_text"] = (
-        (df["title_clean"] + " ") * 3 +
-        df["abstract_clean"]
+        ((df["title_clean"] + " ") * 3) +
+        df["abstract_clean"] + " " +
+        ((df["keywords_clean"] + " ") * 2)
     )
 
     documents = df["combined_text"].tolist()

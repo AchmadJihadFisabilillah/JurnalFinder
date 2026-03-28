@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Hasil Dataset Jurnal</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
   <header class="navbar">
     <div class="container nav-content">
@@ -34,73 +36,68 @@
     </section>
 
     {% if journals %}
-      <section class="results-list">
-        {% for item in journals %}
-          <article class="result-card">
-            <div class="result-top">
-              <span class="result-number">#{{ loop.index }}</span>
-              <span class="result-status">
-                {% if item.abstract_found %}
-                  Abstract ditemukan
-                {% else %}
-                  Abstract tidak ditemukan
-                {% endif %}
-              </span>
-            </div>
-
-            <h2 class="result-title">{{ item.title or '-' }}</h2>
-
-            <div class="result-meta-grid">
-              <p><strong>Author:</strong> {{ item.author or '-' }}</p>
-              <p><strong>Year:</strong> {{ item.year or '-' }}</p>
-              <p><strong>Journal:</strong> {{ item.journal or '-' }}</p>
-              <p><strong>Publisher:</strong> {{ item.publisher or '-' }}</p>
-              <p><strong>DOI:</strong> {{ item.doi or '-' }}</p>
-              <p><strong>Method:</strong> {{ item.extract_method or '-' }}</p>
-            </div>
-
-            <div class="result-links">
-              <p>
-                <strong>Link Utama:</strong>
-                {% if item.link %}
-                  <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">
-                    {{ item.link }}
-                  </a>
-                {% else %}
-                  -
-                {% endif %}
-              </p>
-
-              <p>
-                <strong>Article URL:</strong>
-                {% if item.article_url %}
-                  <a href="{{ item.article_url }}" target="_blank" rel="noopener noreferrer">
-                    {{ item.article_url }}
-                  </a>
-                {% else %}
-                  -
-                {% endif %}
-              </p>
-            </div>
-
-            <div class="result-abstract-box">
-              <h3>Abstract</h3>
-              <p>{{ item.abstract or 'Abstract belum tersedia.' }}</p>
-            </div>
-          </article>
-        {% endfor %}
-      </section>
-    {% else %}
-      <section class="empty-state">
-        <div class="result-card">
-          <h2>Belum ada data jurnal</h2>
-          <p>Silakan upload file CSV Publish or Perish terlebih dahulu.</p>
-          <div class="hero-buttons" style="margin-top: 20px;">
-            <a href="/upload" class="btn btn-primary">Upload CSV</a>
-          </div>
+    <section class="results-list">
+      {% for item in journals %}
+      <article class="result-card">
+        <div class="result-top">
+          <span class="result-number">#{{ loop.index }}</span>
+          <span class="result-status">
+            {% if item.abstract_found %}Abstract ditemukan{% else %}Abstract tidak ditemukan{% endif %}
+          </span>
         </div>
-      </section>
+
+        <h2 class="result-title">{{ item.title or '-' }}</h2>
+
+        <div class="result-meta-grid">
+          <p><strong>Author:</strong> {{ item.author or '-' }}</p>
+          <p><strong>Year:</strong> {{ item.year or '-' }}</p>
+          <p><strong>Journal:</strong> {{ item.journal or '-' }}</p>
+          <p><strong>Publisher:</strong> {{ item.publisher or '-' }}</p>
+          <p><strong>DOI:</strong> {{ item.doi or '-' }}</p>
+          <p><strong>Method:</strong> {{ item.extract_method or '-' }}</p>
+        </div>
+
+        <div class="result-links">
+          <p>
+            <strong>Link Utama:</strong>
+            {% if item.link %}
+            <a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.link }}</a>
+            {% else %}-{% endif %}
+          </p>
+
+          <p>
+            <strong>Article URL:</strong>
+            {% if item.article_url %}
+            <a href="{{ item.article_url }}" target="_blank" rel="noopener noreferrer">{{ item.article_url }}</a>
+            {% else %}-{% endif %}
+          </p>
+        </div>
+
+        <div class="result-abstract-box">
+          <h3>Abstract</h3>
+          <p>{{ item.abstract or 'Abstract belum tersedia.' }}</p>
+        </div>
+
+        <div class="result-keywords-box">
+          <h3>Kata Kunci</h3>
+          <p>{{ item.keywords or 'Kata kunci belum tersedia.' }}</p>
+        </div>
+      </article>
+      </article>
+      {% endfor %}
+    </section>
+    {% else %}
+    <section class="empty-state">
+      <div class="result-card">
+        <h2>Belum ada data jurnal</h2>
+        <p>Silakan upload file CSV Publish or Perish terlebih dahulu.</p>
+        <div class="hero-buttons" style="margin-top: 20px;">
+          <a href="/upload" class="btn btn-primary">Upload CSV</a>
+        </div>
+      </div>
+    </section>
     {% endif %}
   </main>
 </body>
+
 </html>

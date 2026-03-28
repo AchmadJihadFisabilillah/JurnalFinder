@@ -22,30 +22,29 @@ def normalize_columns(df):
     rename_map = {
         "title": "title",
         "judul": "title",
-
         "author": "author",
         "authors": "author",
         "penulis": "author",
-
         "year": "year",
         "tahun": "year",
-
         "url": "link",
         "link": "link",
         "article url": "link",
         "articleurl": "article_url",
         "fulltexturl": "full_text_url",
         "full text url": "full_text_url",
-
         "doi": "doi",
         "journal": "journal",
         "source": "journal",
         "publisher": "publisher",
-
         "abstract": "abstract",
         "abstrak": "abstract",
+        "keywords": "keywords",
+        "keyword": "keywords",
+        "kata kunci": "keywords",
+        "index keywords": "keywords",
+        "author keywords": "keywords",
     }
-
     mapped = {}
     for col in df.columns:
         if col in rename_map:
@@ -186,6 +185,7 @@ def process_row(row):
     journal = clean_text(row.get("journal", ""))
     publisher = clean_text(row.get("publisher", ""))
     abstract_existing = clean_text(row.get("abstract", ""))
+    keywords = clean_text(row.get("keywords", ""))
 
     link = clean_text(row.get("link", ""))
     article_url = clean_text(row.get("article_url", ""))
@@ -216,6 +216,7 @@ def process_row(row):
         "journal": journal,
         "publisher": publisher,
         "abstract": abstract,
+        "keywords": keywords,
         "extract_method": method,
         "abstract_found": abstract_found
     }
@@ -235,7 +236,7 @@ def main():
 
     for col in [
         "title", "author", "year", "link", "article_url", "full_text_url",
-        "doi", "journal", "publisher", "abstract"
+        "doi", "journal", "publisher", "abstract", "keywords"
     ]:
         if col not in df.columns:
             df[col] = ""

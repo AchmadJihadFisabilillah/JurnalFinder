@@ -849,3 +849,22 @@ nav a:hover {
     width: 100%;
   }
 }
+.result-keywords-box {
+  background: rgba(15,23,42,0.7);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.result-keywords-box h3 {
+  margin-bottom: 12px;
+  color: #86efac;
+  font-size: 20px;
+}
+
+.result-keywords-box p {
+  color: #e2e8f0;
+  line-height: 1.8;
+  text-align: justify;
+}

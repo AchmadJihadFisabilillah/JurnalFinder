@@ -16,7 +16,7 @@ def main():
     required = [
         "title", "author", "year", "doi", "journal", "publisher",
         "link", "article_url", "full_text_url", "final_url",
-        "abstract", "extract_method", "abstract_found"
+        "abstract", "keywords", "extract_method", "abstract_found"
     ]
 
     for col in required:
@@ -24,7 +24,9 @@ def main():
             df[col] = ""
 
     df = df.fillna("")
-    df = df[df["title"].astype(str).str.strip() != ""].copy()
+    df["title"] = df["title"].astype(str)
+    df["title"] = df["title"].apply(lambda x: x.strip() if x.strip() else "No Title")
+
     df.insert(0, "id", range(1, len(df) + 1))
 
     dataset_df = df[[
@@ -40,6 +42,7 @@ def main():
         "full_text_url",
         "final_url",
         "abstract",
+        "keywords",
         "extract_method",
         "abstract_found"
     ]]

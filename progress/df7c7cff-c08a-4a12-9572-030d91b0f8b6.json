@@ -1,0 +1,9 @@
+{
+  "job_id": "df7c7cff-c08a-4a12-9572-030d91b0f8b6",
+  "step": 0,
+  "total_steps": 5,
+  "status": "error",
+  "message": "Terjadi kesalahan saat memproses dataset.",
+  "done": true,
+  "error": "Gagal menjalankan build_dataset.py\nSTDOUT:\n\n\nSTDERR:\nTraceback (most recent call last):\n  File \"c:\\Users\\jihad\\Downloads\\project_buat_sayangku\\src\\build_dataset.py\", line 58, in <module>\n    main()\n    ~~~~^^\n  File \"c:\\Users\\jihad\\Downloads\\project_buat_sayangku\\src\\build_dataset.py\", line 32, in main\n    dataset_df = df[[\n                 ~~^^\n        \"id\",\n        ^^^^^\n    ...<12 lines>...\n        \"abstract_found\"\n        ^^^^^^^^^^^^^^^^\n    ]]\n    ^^\n  File \"C:\\Users\\jihad\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\pandas\\core\\frame.py\", line 4384, in __getitem__\n    indexer = self.columns._get_indexer_strict(key, \"columns\")[1]\n              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jihad\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6302, in _get_indexer_strict\n    self._raise_if_missing(keyarr, indexer, axis_name)\n    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\jihad\\AppData\\Local\\Python\\pythoncore-3.14-64\\Lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6355, in _raise_if_missing\n    raise KeyError(f\"{not_found} not in index\")\nKeyError: \"['id'] not in index\"\n"
+}
